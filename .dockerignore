@@ -36,3 +36,5 @@ staticfiles/
 tmp/
 django_cache/
 # Ignore Docker-related files that are not needed in the image
+db.sqlite3
+db.sqlite3-journal
