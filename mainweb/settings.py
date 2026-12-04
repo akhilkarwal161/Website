@@ -22,10 +22,16 @@ DEBUG = os.environ.get('DJANGO_DEBUG', '') != 'False'
 if DEBUG:
     ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 else:
-    # On Cloud Run, ALLOWED_HOSTS can safely be set to '*' as the load balancer
-    # handles routing and security. This ensures health checks and revision-specific
-    # URLs succeed.
-    ALLOWED_HOSTS = ['*']
+    _env_hosts = [
+        h.strip()
+        for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+        if h.strip()
+    ]
+    ALLOWED_HOSTS = _env_hosts or [
+        'akhilkarwal.com',
+        'www.akhilkarwal.com',
+        '.run.app',
+    ]
 
 # Redirect non-WWW to WWW for SEO and consistency.
 # This is handled by Django's CommonMiddleware and only works when DEBUG=False.
