@@ -68,10 +68,9 @@
 <body>
     <!-- Example Navigation: Add a link to your profile page in your site's navbar -->
     <nav class="main-nav">
-        <a href="/">Home</a>
-        <a href="#">Projects</a>
-        <a href="{% url 'persinfo:profile' %}">Profile</a>
-        <a href="#">Contact</a>
+        <a href="{% url 'persinfo:home' %}">Home</a>
+        <a href="{% url 'persinfo:projects' %}">Projects</a>
+        <a href="{% url 'persinfo:contact' %}">Contact</a>
     </nav>
     {% block content %}{% endblock %}
 
