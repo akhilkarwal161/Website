@@ -17,13 +17,12 @@ class WwwRedirectMiddleware:
         from django.conf import settings
         from django.http import HttpResponsePermanentRedirect
 
-        host = request.get_host().lower()
-        if not settings.DEBUG and host.startswith('www.'):
-            # Strip 'www.' and redirect
-            non_www = host[4:]
+        CANONICAL_HOSTS = {'www.akhilkarwal.com': 'akhilkarwal.com'}
+        host = request.get_host().split(':', 1)[0].lower()
+        if not settings.DEBUG and host in CANONICAL_HOSTS:
             redirect_url = '{}://{}{}'.format(
                 request.scheme,
-                non_www,
+                CANONICAL_HOSTS[host],
                 request.get_full_path()
             )
             return HttpResponsePermanentRedirect(redirect_url)
