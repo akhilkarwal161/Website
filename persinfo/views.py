@@ -5,10 +5,13 @@ import logging
 import requests
 from django.shortcuts import render, Http404
 from django.conf import settings
+from django.urls import NoReverseMatch, reverse
+from django.views.decorators.http import require_safe
 from django_ratelimit.decorators import ratelimit
 from .forms import ContactForm
 
 logger = logging.getLogger(__name__)
+CANONICAL_ORIGIN = 'https://akhilkarwal.com'
 
 def send_slack_notification(name, email, subject, message):
     """Sends a Slack notification via Slack Webhook."""
@@ -137,3 +140,33 @@ def project_detail(request, project_id):
         'page_title': f"{project.get('title')} - Project Details"
     }
     return render(request, 'persinfo/project.html', context)
+
+
+@require_safe
+def sitemap_view(request):
+    urls = [
+        {'loc': f"{CANONICAL_ORIGIN}{reverse('persinfo:home')}", 'changefreq': 'weekly', 'priority': '1.0'},
+        {'loc': f"{CANONICAL_ORIGIN}{reverse('persinfo:projects')}", 'changefreq': 'weekly', 'priority': '0.8'},
+        {'loc': f"{CANONICAL_ORIGIN}{reverse('persinfo:contact')}", 'changefreq': 'weekly', 'priority': '0.8'},
+    ]
+
+    seen_project_ids = set()
+    for project in load_portfolio_data().get('projects', []):
+        raw_id = project.get('id') if isinstance(project, dict) else None
+        if isinstance(raw_id, bool):
+            continue
+        try:
+            project_id = int(raw_id)
+            project_path = reverse('persinfo:project_detail', args=[project_id])
+        except (TypeError, ValueError, NoReverseMatch):
+            continue
+        if project_id in seen_project_ids:
+            continue
+        seen_project_ids.add(project_id)
+        urls.append({
+            'loc': f"{CANONICAL_ORIGIN}{project_path}",
+            'changefreq': 'monthly',
+            'priority': '0.7',
+        })
+
+    return render(request, 'sitemap.xml', {'urls': urls}, content_type='application/xml')
