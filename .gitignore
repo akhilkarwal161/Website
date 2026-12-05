@@ -33,7 +33,7 @@ lib/
 .pytest_cache/
 # GCP service account key files - NEVER commit these!
 # Translations
-# db.sqlite3 tracked intentionally for cross-device portability (local dev only)
+db.sqlite3
 develop-eggs/
 .venv/
 downloads/
