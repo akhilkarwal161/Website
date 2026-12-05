@@ -18,7 +18,7 @@
             rel="noopener noreferrer"
             class="social-link github"
             >
-            <i class="fab fa-github"></i> GitHub
+            <i class="fab fa-github" aria-hidden="true"></i> GitHub
             </a>
             <a
             href="https://www.linkedin.com/in/akhil-karwal-ba5114235/"
@@ -26,7 +26,7 @@
             rel="noopener noreferrer"
             class="social-link linkedin"
             >
-            <i class="fab fa-linkedin"></i> LinkedIn
+            <i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn
             </a>
             <a
             href="https://www.instagram.com/akhilkarwal161/"
@@ -34,7 +34,7 @@
             rel="noopener noreferrer"
             class="social-link instagram"
             >
-            <i class="fab fa-instagram"></i> Instagram
+            <i class="fab fa-instagram" aria-hidden="true"></i> Instagram
             </a>
             <a
             href="https://www.facebook.com/akhilkarwal161/"
@@ -42,10 +42,10 @@
             rel="noopener noreferrer"
             class="social-link facebook"
             >
-            <i class="fab fa-facebook-f"></i> Facebook
+            <i class="fab fa-facebook-f" aria-hidden="true"></i> Facebook
             </a>
             <a href="mailto:akhilkarwal161@gmail.com" class="social-link email">
-            <i class="fas fa-envelope"></i> Email
+            <i class="fas fa-envelope" aria-hidden="true"></i> Email
             </a>
         </div>
     </div>
@@ -60,7 +60,7 @@
         <form method="post">
             {% csrf_token %}
             <!-- Honeypot field (hidden from humans, filled by bots) -->
-            <div style="display: none; visibility: hidden;">
+            <div style="display: none; visibility: hidden;" aria-hidden="true">
                 <label for="website">Website:</label>
                 <input type="url" id="website" name="website" tabindex="-1" autocomplete="off">
             </div>

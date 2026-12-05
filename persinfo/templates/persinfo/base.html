@@ -17,14 +17,14 @@
     <title>{% block title %}Akhil Karwal's Portfolio{% endblock %}</title>
 
     <!-- SEO & Social Sharing Meta Tags -->
-    <meta name="description" content="{% block meta_description %}Welcome to the personal portfolio of Akhil Karwal, a passionate developer. Discover my projects and skills.{% endblock %}">
+    <meta name="description" content="{% block meta_description %}Portfolio of Akhil Karwal — Python and Django web developer building web applications, automation tools, and cloud deployments.{% endblock %}">
     <link rel="canonical" href="{{ request.build_absolute_uri }}">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:title" content="{% block og_title %}Akhil Karwal - Personal Portfolio{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}Welcome to the personal portfolio of Akhil Karwal, showcasing projects and skills.{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Portfolio of Akhil Karwal featuring Python, Django, automation, and cloud engineering projects.{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/default_og_image.png' %}{% endblock %}">
 
     <!-- Schema.org markup for Google -->
@@ -64,15 +64,12 @@
 </head>
 <body>
     <header>
-        <nav>
-            <div class="nav-brand-container" style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
-                <h1><a href="{% url 'persinfo:home' %}" style="margin: 0; line-height: 1.1;">Akhil Karwal</a></h1>
+        <nav aria-label="Primary">
+            <div class="nav-brand-container">
+                <h1><a href="{% url 'persinfo:home' %}">Akhil Karwal</a></h1>
                 <label class="theme-switch" for="theme-toggle">
                     <input type="checkbox" id="theme-toggle" aria-label="Toggle dark mode">
-                    <span class="slider round">
-                        <span class="stars"></span>
-                        <span class="clouds"></span>
-                    </span>
+                    <span class="slider"></span>
                 </label>
             </div>
             <ul>
@@ -85,7 +82,6 @@
 
     <main>
         {% block content %}
-        {# Content from specific pages will go here #}
         {% endblock %}
     </main>
 
@@ -93,16 +89,16 @@
         <div class="footer-inner">
             <div class="footer-social-links">
                 <a href="https://github.com/akhilkarwal161" target="_blank" rel="noopener noreferrer" class="footer-social-link">
-                    <i class="fab fa-github"></i> GitHub
+                    <i class="fab fa-github" aria-hidden="true"></i> GitHub
                 </a>
                 <a href="https://www.linkedin.com/in/akhil-karwal-ba5114235/" target="_blank" rel="noopener noreferrer" class="footer-social-link">
-                    <i class="fab fa-linkedin"></i> LinkedIn
+                    <i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn
                 </a>
                 <a href="https://www.instagram.com/akhilkarwal161/" target="_blank" rel="noopener noreferrer" class="footer-social-link">
-                    <i class="fab fa-instagram"></i> Instagram
+                    <i class="fab fa-instagram" aria-hidden="true"></i> Instagram
                 </a>
                 <a href="https://www.facebook.com/akhilkarwal161/" target="_blank" rel="noopener noreferrer" class="footer-social-link">
-                    <i class="fab fa-facebook-f"></i> Facebook
+                    <i class="fab fa-facebook-f" aria-hidden="true"></i> Facebook
                 </a>
             </div>
             <p>&copy; {% now "Y" %} Akhil Karwal. All rights reserved.</p>
@@ -145,20 +141,6 @@
                     ]
                 });
             }
-        });
-    </script>
-
-    <script>
-        const toggleCheckbox = document.getElementById('theme-toggle');
-        
-        // Synchronize toggle switch state on load
-        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        toggleCheckbox.checked = (currentTheme === 'dark');
-        
-        toggleCheckbox.addEventListener('change', () => {
-            const target = toggleCheckbox.checked ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', target);
-            localStorage.setItem('theme', target);
         });
     </script>
 

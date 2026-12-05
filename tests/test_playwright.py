@@ -17,7 +17,7 @@ class TestPlaywrightIntegrations(unittest.TestCase):
                 self.assertIn("Akhil Karwal", page.title())
                 # Verify navigation links are present
                 self.assertTrue(page.locator("nav").is_visible())
-                print(f"[PASS] Playwright loaded local homepage successfully.")
+                print("[PASS] Playwright loaded local homepage successfully.")
             except Exception as e:
                 self.skipTest(f"Local dev server at {self.TARGET_URL} not running or reachable: {e}")
             finally:
@@ -36,7 +36,7 @@ class TestPlaywrightIntegrations(unittest.TestCase):
                 self.assertTrue(honeypot_input.count() > 0)
                 # Assert field is hidden from user interaction
                 self.assertTrue(honeypot_input.is_hidden())
-                print(f"[PASS] Playwright verified bot honeypot exists and is hidden.")
+                print("[PASS] Playwright verified bot honeypot exists and is hidden.")
             except Exception as e:
                 self.skipTest(f"Local dev server at {self.TARGET_URL} not running: {e}")
             finally:

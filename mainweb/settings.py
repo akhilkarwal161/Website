@@ -38,8 +38,6 @@ else:
         '.run.app',
     ]
 
-# Redirect non-WWW to WWW for SEO and consistency.
-# This is handled by Django's CommonMiddleware and only works when DEBUG=False.
 PREPEND_WWW = False
 
 # SECURITY SETTINGS FOR PROXY
@@ -160,17 +158,14 @@ STATICFILES_STORAGE = 'compressor.storage.CompressorManifestStaticFilesStorage'
 STATICFILES_FINDERS = (
     'django.contrib.staticfiles.finders.FileSystemFinder',
     'django.contrib.staticfiles.finders.AppDirectoriesFinder',
-    # Add this
     'compressor.finders.CompressorFinder',
 )
 
 
-# Media files (user-uploaded content)
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'mediafiles' # This is where user-uploaded files will be stored
+MEDIA_ROOT = BASE_DIR / 'mediafiles'
 
-# Django Sites Framework
-SITE_ID = 1 # This tells Django which Site object to use by default
+SITE_ID = 1
 
 # CSRF Configuration for Production
 # This is crucial when DEBUG is False and you're deploying to a custom domain/Cloud Run URL

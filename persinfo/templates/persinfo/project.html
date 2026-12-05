@@ -12,10 +12,10 @@
     <p>{{ project.description|linebreaksbr }}</p>
     <p><strong>Technologies Used:</strong> {{ project.technologies }}</p>
     {% if project.github_link %}
-      <p><a href="{{ project.github_link }}" target="_blank" class="btn-link">View on GitHub</a></p>
+      <p><a href="{{ project.github_link }}" target="_blank" rel="noopener noreferrer" class="btn-link">View on GitHub</a></p>
     {% endif %}
     {% if project.live_link %}
-      <p><a href="{{ project.live_link }}" target="_blank" class="btn-link">Live Demo</a></p>
+      <p><a href="{{ project.live_link }}" target="_blank" rel="noopener noreferrer" class="btn-link">Live Demo</a></p>
     {% endif %}
   </div>
 
@@ -23,7 +23,7 @@
     {% if prev_project %}
       <a href="{% url 'persinfo:project_detail' prev_project.id %}" class="btn">&larr; Previous Project</a>
     {% else %}
-      <span></span> {# Empty span for alignment purposes #}
+      <span></span>
     {% endif %}
     <a href="{% url 'persinfo:projects' %}" class="btn">All Projects</a>
     {% if next_project %}
