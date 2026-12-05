@@ -42,9 +42,8 @@
                     <h4>{{ project.title }}</h4>
                     <p>{{ project.description|truncatechars:200 }}</p>
                     {% if project.outcome %}
-                        <span class="project-outcome">✓ {{ project.outcome }}</span>
+                        <span class="project-outcome"><span aria-hidden="true">✓</span> {{ project.outcome }}</span>
                     {% endif %}
-                    <br>
                     <a href="{% url 'persinfo:project_detail' project.id %}" class="read-more">Learn More</a>
                 </div>
             {% empty %}

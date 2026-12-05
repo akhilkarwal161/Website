@@ -18,9 +18,8 @@ def send_slack_notification(name, email, subject, message):
         logger.warning("Slack notification skipped: Missing SLACK_WEBHOOK_URL environment variable.")
         return
 
-    # Format message for Slack markdown
     slack_text = (
-        f"📩 *New Contact Form Submission*\n\n"
+        f"*New Contact Form Submission*\n\n"
         f"*Name:* {name}\n"
         f"*Email:* {email}\n"
         f"*Subject:* {subject or 'No Subject'}\n\n"
@@ -58,12 +57,9 @@ def get_client_ip(group, request):
 @ratelimit(key=get_client_ip, rate='40/m', block=True)
 def home_view(request):
     data = load_portfolio_data()
-    # Fetch first 3 projects
     projects = data.get('projects', [])[:3]
-    skills = data.get('skills', [])
-    # Sort skills by name
-    skills = sorted(skills, key=lambda x: x.get('name', '').lower())
-    
+    skills = sorted(data.get('skills', []), key=lambda x: x.get('name', '').lower())
+
     context = {
         'projects': projects,
         'skills': skills,
@@ -84,66 +80,56 @@ def projects_view(request):
 @ratelimit(key=get_client_ip, rate='30/m', block=True)
 @ratelimit(key=get_client_ip, rate='5/m', method='POST', block=True)
 def contact_view(request):
-    if request.method == 'POST':
-        form = ContactForm(request.POST)
-        if form.is_valid():
-            message_obj = form.save()
-            
-            # Send Slack Notification via Slack Webhook
-            send_slack_notification(
-                message_obj.name, 
-                message_obj.email, 
-                message_obj.subject, 
-                message_obj.message
-            )
-            
-            # Print to standard output so messages are permanently stored in Google Cloud Logging (100% Free!)
-            print(f"\n[CONTACT_MESSAGE] Received submission:")
-            print(f"Name: {message_obj.name}")
-            print(f"Email: {message_obj.email}")
-            print(f"Subject: {message_obj.subject}")
-            print(f"Message: {message_obj.message}\n")
-            
-            return render(request, 'persinfo/contact.html', {
-                'success_message': 'Your message has been sent successfully!', 
-                'page_title': 'Contact - Akhil Karwal Portfolio'
-            })
-        else:
-            # If honeypot is filled, it's a bot! Return fake success to stop them trying other fields.
-            errors_flat = [error for error_list in form.errors.values() for error in error_list]
-            if "Spam detected." in errors_flat:
-                return render(request, 'persinfo/contact.html', {
-                    'success_message': 'Your message has been sent successfully!', 
-                    'page_title': 'Contact - Akhil Karwal Portfolio'
-                })
-            
-            return render(request, 'persinfo/contact.html', {
-                'error_message': 'Please fill in all required fields correctly.', 
-                'page_title': 'Contact - Akhil Karwal Portfolio'
-            })
-    return render(request, 'persinfo/contact.html', {'page_title': 'Contact - Akhil Karwal Portfolio'})
+    page_title = 'Contact - Akhil Karwal Portfolio'
+    if request.method != 'POST':
+        return render(request, 'persinfo/contact.html', {'page_title': page_title})
+
+    success_context = {
+        'success_message': 'Your message has been sent successfully!',
+        'page_title': page_title,
+    }
+    form = ContactForm(request.POST)
+    if form.is_valid():
+        message_obj = form.save()
+        send_slack_notification(
+            message_obj.name,
+            message_obj.email,
+            message_obj.subject,
+            message_obj.message,
+        )
+        # Print to stdout so Cloud Run captures submissions in Cloud Logging without extra logging config.
+        print("\n[CONTACT_MESSAGE] Received submission:")
+        print(f"Name: {message_obj.name}")
+        print(f"Email: {message_obj.email}")
+        print(f"Subject: {message_obj.subject}")
+        print(f"Message: {message_obj.message}\n")
+        return render(request, 'persinfo/contact.html', success_context)
+
+    # Return fake success to bots that trip spam/honeypot checks so they stop probing fields.
+    errors_flat = [error for error_list in form.errors.values() for error in error_list]
+    if "Spam detected." in errors_flat:
+        return render(request, 'persinfo/contact.html', success_context)
+
+    return render(request, 'persinfo/contact.html', {
+        'error_message': 'Please fill in all required fields correctly.',
+        'page_title': page_title,
+    })
 
 @ratelimit(key=get_client_ip, rate='40/m', block=True)
 def project_detail(request, project_id):
     data = load_portfolio_data()
     projects = data.get('projects', [])
-    
-    # Find active project by ID
-    project = None
-    project_idx = -1
-    for idx, p in enumerate(projects):
-        if int(p.get('id', 0)) == int(project_id):
-            project = p
-            project_idx = idx
-            break
-            
+
+    project_idx, project = next(
+        ((idx, p) for idx, p in enumerate(projects) if int(p.get('id', 0)) == int(project_id)),
+        (-1, None),
+    )
     if not project:
         raise Http404("Project not found")
-        
-    # Get previous and next projects based on list navigation (safe bounds check)
+
     prev_project = projects[project_idx - 1] if project_idx > 0 else None
     next_project = projects[project_idx + 1] if project_idx < len(projects) - 1 else None
-    
+
     context = {
         'project': project,
         'prev_project': prev_project,

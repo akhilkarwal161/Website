@@ -1,40 +1,31 @@
-# persinfo/middleware.py
-# Redirects www.akhilkarwal.com → akhilkarwal.com (canonical non-www)
-# This fixes the URL Canonicalization SEO failure.
+from django.conf import settings
+from django.http import HttpResponsePermanentRedirect
+from django.shortcuts import render
+from django_ratelimit.exceptions import Ratelimited
+
+_CANONICAL_HOSTS = {'www.akhilkarwal.com': 'akhilkarwal.com'}
 
 
 class WwwRedirectMiddleware:
     """
-    301 redirects www.akhilkarwal.com to akhilkarwal.com.
-    Keeps the path, query string and fragment intact.
-    Only active in production (when DEBUG=False).
+    301 redirects www.akhilkarwal.com to akhilkarwal.com (canonical non-www).
+    Keeps path, query string, and fragment intact when DEBUG is False.
     """
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        from django.conf import settings
-        from django.http import HttpResponsePermanentRedirect
-
-        CANONICAL_HOSTS = {'www.akhilkarwal.com': 'akhilkarwal.com'}
         host = request.get_host().split(':', 1)[0].lower()
-        if not settings.DEBUG and host in CANONICAL_HOSTS:
-            redirect_url = '{}://{}{}'.format(
-                request.scheme,
-                CANONICAL_HOSTS[host],
-                request.get_full_path()
-            )
+        if not settings.DEBUG and host in _CANONICAL_HOSTS:
+            redirect_url = f"{request.scheme}://{_CANONICAL_HOSTS[host]}{request.get_full_path()}"
             return HttpResponsePermanentRedirect(redirect_url)
 
         return self.get_response(request)
 
 
 class RateLimitMiddleware:
-    """
-    Catches Ratelimited exceptions from django-ratelimit
-    and returns a beautifully styled 429 Too Many Requests response.
-    """
+    """Catches Ratelimited exceptions from django-ratelimit and returns a 429 page."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -43,13 +34,7 @@ class RateLimitMiddleware:
         return self.get_response(request)
 
     def process_exception(self, request, exception):
-        from django_ratelimit.exceptions import Ratelimited
-        from django.shortcuts import render
-
         if isinstance(exception, Ratelimited):
-            # Render a premium 429 error template with a 429 status code
-            response = render(request, 'persinfo/429.html', status=429)
-            response.status_code = 429
-            return response
+            return render(request, 'persinfo/429.html', status=429)
         return None
 

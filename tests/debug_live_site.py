@@ -1,6 +1,3 @@
-# tests/debug_live_site.py
-import sys
-import os
 from playwright.sync_api import sync_playwright
 
 def debug_live():

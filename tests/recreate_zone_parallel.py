@@ -24,7 +24,7 @@ def get_nameservers(zone_id):
         for r in records:
             if r['type'] == 'NS':
                 return r['rrdatas']
-    except:
+    except (json.JSONDecodeError, TypeError):
         pass
     return []
 
