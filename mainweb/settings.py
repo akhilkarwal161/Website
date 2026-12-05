@@ -10,14 +10,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-zcmcl$f#xbkwj49!l#%b9q#zib(u#$0%8g^#xeg27uv*im2)zd')
-
 # SECURITY WARNING: don't run with debug turned on in production!
-# Set DEBUG to True for local development, and False for production.
-# You can use an environment variable to control this.
-# It will be True unless DJANGO_DEBUG is set to 'False'
-DEBUG = os.environ.get('DJANGO_DEBUG', '') != 'False'
+# Defaults to False unless DJANGO_DEBUG is explicitly set to 'true'/'1'/'yes'.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('1', 'true', 'yes')
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.environ.get('SECRET_KEY') or os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'dev-only-insecure-secret-key-do-not-use-in-production'
+    else:
+        raise ValueError(
+            'SECRET_KEY (or DJANGO_SECRET_KEY) environment variable must be set when DEBUG is False.'
+        )
 
 if DEBUG:
     ALLOWED_HOSTS = ['localhost', '127.0.0.1']
