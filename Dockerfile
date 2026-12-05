@@ -22,8 +22,9 @@ ENV PYTHONUNBUFFERED=1
 # and optimizations like PREPEND_WWW.
 ENV DJANGO_DEBUG=False
 
-# Collect static files
-RUN python manage.py collectstatic --noinput && python manage.py compress
+# Collect and compress static files using a build-only dummy SECRET_KEY
+RUN SECRET_KEY=build-only-dummy-key python manage.py collectstatic --noinput && \
+    SECRET_KEY=build-only-dummy-key python manage.py compress
 
 # Expose the port for the application
 EXPOSE 8080
