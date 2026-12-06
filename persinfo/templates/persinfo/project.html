@@ -3,6 +3,15 @@
 {% block meta_description %}{{ project.description|striptags|truncatewords:25 }}{% endblock %}
 
 {% block title %}{{ project.title }} - Project Details{% endblock %}
+{% block og_title %}{{ project.title }} — Akhil Karwal{% endblock %}
+{% block og_description %}{{ project.description|striptags|truncatewords:25 }}{% endblock %}
+{% block schema_org %}
+{% if schema_json %}
+<script type="application/ld+json">
+{{ schema_json|safe }}
+</script>
+{% endif %}
+{% endblock %}
 
 {% block content %}
 
@@ -10,7 +19,18 @@
   <div class="project-details">
     <h2>{{ project.title }}</h2>
     <p>{{ project.description|linebreaksbr }}</p>
-    <p><strong>Technologies Used:</strong> {{ project.technologies }}</p>
+    <div class="project-detail-tech">
+      <strong>Technologies Used:</strong>
+      {% if tech_list %}
+        <div class="tech-pills" aria-label="Technologies used">
+          {% for tech in tech_list %}
+            <span class="tech-pill">{{ tech }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <span>{{ project.technologies }}</span>
+      {% endif %}
+    </div>
     {% if project.github_link %}
       <p><a href="{{ project.github_link }}" target="_blank" rel="noopener noreferrer" class="btn-link">View on GitHub</a></p>
     {% endif %}
