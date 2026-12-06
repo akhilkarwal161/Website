@@ -18,11 +18,11 @@
 
     <!-- SEO & Social Sharing Meta Tags -->
     <meta name="description" content="{% block meta_description %}Portfolio of Akhil Karwal — Python and Django web developer building web applications, automation tools, and cloud deployments.{% endblock %}">
-    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
     <meta property="og:title" content="{% block og_title %}Akhil Karwal - Personal Portfolio{% endblock %}">
     <meta property="og:description" content="{% block og_description %}Portfolio of Akhil Karwal featuring Python, Django, automation, and cloud engineering projects.{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/default_og_image.png' %}{% endblock %}">
@@ -63,6 +63,7 @@
     {% endcompress %}
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <header>
         <nav aria-label="Primary">
             <div class="nav-brand-container">
@@ -72,15 +73,17 @@
                     <span class="slider"></span>
                 </label>
             </div>
+            {% with url_name=request.resolver_match.url_name|default:'' %}
             <ul>
-                <li><a href="{% url 'persinfo:home' %}">Home</a></li>
-                <li><a href="{% url 'persinfo:projects' %}">Projects</a></li>
-                <li><a href="{% url 'persinfo:contact' %}">Contact</a></li>
+                <li><a href="{% url 'persinfo:home' %}"{% if url_name == 'home' %} class="nav-active" aria-current="page"{% endif %}>Home</a></li>
+                <li><a href="{% url 'persinfo:projects' %}"{% if url_name == 'projects' or url_name == 'project_detail' %} class="nav-active" aria-current="page"{% endif %}>Projects</a></li>
+                <li><a href="{% url 'persinfo:contact' %}"{% if url_name == 'contact' %} class="nav-active" aria-current="page"{% endif %}>Contact</a></li>
             </ul>
+            {% endwith %}
         </nav>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
         {% block content %}
         {% endblock %}
     </main>
